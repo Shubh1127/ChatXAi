@@ -5,10 +5,31 @@ import mongoose from "mongoose";
 import chatRoutes from "./routes/chat.js";
 
 const app = express();
-const PORT = 8080;
+const PORT = process.env.PORT || 8080;
 
 app.use(express.json());
-app.use(cors());
+
+// Configure CORS to allow your frontend(s). Prefer setting CLIENT_URL in env for flexibility.
+const allowedOrigins = [
+    process.env.CLIENT_URL, // e.g. https://chat-x-ai.vercel.app (set this in production)
+    'https://chat-x-ai.vercel.app',
+    'http://localhost:3000'
+].filter(Boolean);
+
+const corsOptions = {
+    origin: (origin, callback) => {
+        // allow requests with no origin (like mobile apps, curl, Postman)
+        if (!origin) return callback(null, true);
+        if (allowedOrigins.indexOf(origin) !== -1) {
+            return callback(null, true);
+        }
+        return callback(new Error('CORS policy: This origin is not allowed'));
+    }
+};
+
+app.use(cors(corsOptions));
+// enable preflight for all routes
+app.options('*', cors(corsOptions));
 
 app.use("/api", chatRoutes);
 
