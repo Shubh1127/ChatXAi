@@ -28,8 +28,8 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
-// enable preflight for all routes
-app.options('*', cors(corsOptions));
+// preflight (OPTIONS) requests are handled by the cors middleware applied above.
+// Removing `app.options('*', ...)` because some path parsers reject the bare '*' path.
 
 app.use("/api", chatRoutes);
 
